@@ -21,6 +21,7 @@ LOCAL DEV:
 """
 
 import os
+import asyncio
 import resend
 import smtplib
 from email.mime.text import MIMEText
@@ -311,7 +312,15 @@ async def chat(req: ChatRequest):
     recent = conversation_history[-20:]
 
     try:
-        response = client.models.generate_content(
+        # generate_content is a blocking/synchronous call. Running it directly
+        # inside this async route freezes the entire event loop until it
+        # returns — on Render's single-worker free tier that means EVERY
+        # other request (including /health) hangs too, and if Gemini is slow
+        # enough it trips gunicorn's worker timeout, killing the whole worker
+        # mid-request. asyncio.to_thread() runs it off the event loop so the
+        # server stays responsive while waiting on Gemini.
+        response = await asyncio.to_thread(
+            client.models.generate_content,
             model="gemini-2.5-flash",
             contents=recent,
             config=types.GenerateContentConfig(
@@ -338,7 +347,8 @@ async def chat(req: ChatRequest):
     )
 
     if contact_intent:
-        send_notification(req.message, clean_reply)
+        # Also blocking (network I/O) — same fix, keep it off the event loop.
+        asyncio.create_task(asyncio.to_thread(send_notification, req.message, clean_reply))
 
     return ChatResponse(reply=clean_reply, contact_intent_detected=contact_intent)
 
