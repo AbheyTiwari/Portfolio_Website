@@ -85,7 +85,26 @@ def test_static_isolation(clients):
         "/agnetsfull-stack-product-engineer-SKILL.md",
     ):
         assert first.get(path).status_code == 404
-    assert first.get("/Abhey_Tiwari_CV%205.pdf").status_code == 200
+    assert first.get("/abhey-tiwari-resume.pdf").status_code == 200
+
+
+def test_legacy_resume_paths_permanently_redirect(clients):
+    first, _ = clients
+    for path in (
+        "/Abhey_Tiwari_CV%205.pdf",
+        "/Abhey_Tiwari_CV 5.pdf",
+        "/Abhey_Tiwari_CV_5.pdf",
+    ):
+        response = first.get(path, follow_redirects=False)
+        assert response.status_code == 301
+        assert response.headers["location"] == "/abhey-tiwari-resume.pdf"
+
+
+def test_privacy_page_is_existing_static_content(clients):
+    first, _ = clients
+    response = first.get("/privacy/")
+    assert response.status_code == 200
+    assert "PRIVACY POLICY" in response.text
 
 
 def test_sessions_do_not_share_history(clients, reset_state):

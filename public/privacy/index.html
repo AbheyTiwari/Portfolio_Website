@@ -32,18 +32,25 @@
     <h1 class="privacy-title">PRIVACY POLICY</h1>
 
     <section class="privacy-section">
-        <h2>CONTACT FORM INQUIRIES</h2>
-        <p>When you submit the contact form, your name, email address, and message are sent only so Abhey Tiwari can respond to your inquiry. Submitting the form requires explicit consent.</p>
+        <h2>CONTACT FORM</h2>
+        <p>The contact form currently submits to an endpoint that is not available on this site. Submissions therefore fail, and this application does not create a contact record. The form's name, email address, message, consent choice, and hidden website field are not written to the database.</p>
     </section>
 
     <section class="privacy-section">
         <h2>AI CHAT ASSISTANT</h2>
-        <p>Messages sent to the AI assistant are used to generate responses within your active browser session. Please avoid sharing sensitive personal or confidential information in chat.</p>
+        <p>When the AI service is configured, your message and recent chat history are sent to Google's Gemini API to generate a response. The application keeps up to 20 chat messages in server memory for your session. History is removed after 30 minutes without activity, or earlier if the in-memory session limit is reached. Chat transcripts are not written to the database.</p>
+        <p>If the chat identifies a request to connect and email notifications are configured, the current message and AI response may be sent to the portfolio owner's email through the configured email provider. The provider and recipient's mailbox may retain that email under their own policies; this application does not create an email-log record.</p>
     </section>
 
     <section class="privacy-section">
-        <h2>CONTACT &amp; DELETION REQUESTS</h2>
-        <p>To request updates or deletion of an inquiry you submitted, email <a href="mailto:abheytiwarikvs@gmail.com">abheytiwarikvs@gmail.com</a>.</p>
+        <h2>DATABASE, IP ADDRESS &amp; RETENTION</h2>
+        <p>The database currently contains schema only; this application does not write lead or email-log records. The lead schema has fields for name, email, message, consent, a 64-character hashed IP address, and an optional transcript excerpt, but those fields are not currently populated. The application does not persist a raw IP address or an IP hash. It uses the client IP temporarily as the in-memory per-IP rate-limit key.</p>
+        <p>There is no database retention period for lead or email-log records because the application does not currently create them. Chat history follows the 30-minute idle expiry described above. Email copies, if sent, follow the email provider's and recipient mailbox's retention policies.</p>
+    </section>
+
+    <section class="privacy-section">
+        <h2>PRIVACY QUESTIONS &amp; DELETION</h2>
+        <p>For privacy questions, contact <a href="mailto:abheytiwarikvs@gmail.com">the portfolio owner</a>. The contact form does not currently create database records to update or delete. Chat history is cleared automatically on expiry; email copies already delivered are controlled by the email provider and recipient mailbox.</p>
     </section>
 
     <div>

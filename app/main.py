@@ -6,7 +6,7 @@ from typing import Callable
 
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
 from sqlalchemy import Engine
@@ -113,6 +113,11 @@ def create_app(
     @application.get("/sitemap.xml", include_in_schema=False)
     def sitemap():
         return FileResponse(STATIC_DIR / "sitemap.xml", media_type="application/xml")
+
+    @application.get("/Abhey_Tiwari_CV 5.pdf", include_in_schema=False)
+    @application.get("/Abhey_Tiwari_CV_5.pdf", include_in_schema=False)
+    def legacy_resume_redirect():
+        return RedirectResponse("/abhey-tiwari-resume.pdf", status_code=301)
 
     application.mount("/", StaticFiles(directory=str(STATIC_DIR), html=True), name="static")
     return application
