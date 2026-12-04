@@ -1,6 +1,6 @@
 <div align="center">
  
-  <img src="./istockphoto-1469534804-1024x1024.jpg" width="100%" style="border-radius: 10px; margin-bottom: 20px;" alt="Abhey Tiwari Banner" />
+  <img src="./public/istockphoto-1469534804-1024x1024.jpg" width="100%" style="border-radius: 10px; margin-bottom: 20px;" alt="Abhey Tiwari Banner" />
 
   # ABHEY TIWARI
   
@@ -34,6 +34,14 @@
     </a>
   </p>
 </div>
+
+## Deployment
+
+Render build command: `pip install -r requirements.txt`
+
+Render start command: `uvicorn main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"`
+
+Set `GEMINI_API_KEY` for chat and `DAILY_GEMINI_LIMIT` to override the default daily Gemini call cap of 500. For contact notifications, set either `RESEND_API_KEY` or both `SMTP_EMAIL` and `SMTP_PASSWORD`; `NOTIFY_EMAIL` is the destination address. The session cookie is secure and requires HTTPS.
 
 ---
 
