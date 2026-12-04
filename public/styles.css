@@ -975,6 +975,7 @@ body {
         padding: calc(var(--nav-h) + 2rem) 1.5rem 3rem;
     }
     .hero-visual  { grid-column: 1; grid-row: auto; }
+    .hero-visual img { height: auto; }
     .hero-placeholder { min-height: 50vw; }
     .hero-headline h1 { font-size: clamp(3.5rem, 12vw, 7rem); }
     .project-featured { grid-template-columns: 1fr; }
