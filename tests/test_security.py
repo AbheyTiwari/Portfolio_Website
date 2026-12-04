@@ -290,7 +290,11 @@ def test_alembic_upgrade_downgrade_upgrade_on_postgres():
     command.upgrade(config, "head")
     engine = create_engine(database_url)
     try:
-        assert {"leads", "email_logs", "alembic_version"}.issubset(set(inspect(engine).get_table_names()))
+        assert {
+            "leads", "email_logs", "site_settings", "projects", "experience_entries",
+            "skill_groups", "awards", "media_assets", "alembic_version",
+            "admin_audit_logs",
+        }.issubset(set(inspect(engine).get_table_names()))
     finally:
         engine.dispose()
     command.downgrade(config, "base")

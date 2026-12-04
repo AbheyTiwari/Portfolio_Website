@@ -10,3 +10,8 @@ slowapi==0.1.10
 SQLAlchemy==2.1.9
 alembic==1.20.1
 psycopg[binary]==3.3.9
+Jinja2==3.1.6
+python-multipart==0.0.31
+Pillow==13.0.0
+beautifulsoup4==4.14.2
+itsdangerous==2.2.0

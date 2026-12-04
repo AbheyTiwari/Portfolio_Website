@@ -31,6 +31,13 @@ class Settings(BaseSettings):
     session_ttl_seconds: int = 1800
     max_sessions: int = 1000
     max_history_messages: int = 20
+    admin_username: str | None = None
+    admin_password: SecretStr | None = None
+    admin_session_secret: SecretStr | None = None
+    public_base_url: str | None = None
+    analytics_script_url: str | None = None
+    analytics_website_id: str | None = None
+    analytics_api_origin: str | None = None
 
     @field_validator("database_url")
     @classmethod
@@ -39,6 +46,13 @@ class Settings(BaseSettings):
             return value.replace("postgres://", "postgresql+psycopg://", 1)
         if value and value.startswith("postgresql://"):
             return value.replace("postgresql://", "postgresql+psycopg://", 1)
+        return value
+
+    @field_validator("analytics_script_url", "analytics_api_origin")
+    @classmethod
+    def require_https_analytics_url(cls, value: str | None) -> str | None:
+        if value and not value.startswith("https://"):
+            raise ValueError("Analytics URLs must use HTTPS")
         return value
 
     @model_validator(mode="after")
@@ -61,6 +75,10 @@ class Settings(BaseSettings):
             raise ValueError("Rate and daily limits must be positive")
         if self.session_ttl_seconds < 1 or self.max_sessions < 1 or self.max_history_messages < 1:
             raise ValueError("Session limits must be positive")
+        if bool(self.analytics_script_url) != bool(self.analytics_website_id):
+            raise ValueError("ANALYTICS_SCRIPT_URL and ANALYTICS_WEBSITE_ID must be set together")
+        if self.public_base_url and not self.public_base_url.startswith("https://"):
+            raise ValueError("PUBLIC_BASE_URL must use HTTPS")
         return self
 
 

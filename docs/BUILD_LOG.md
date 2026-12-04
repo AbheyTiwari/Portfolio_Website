@@ -5,3 +5,6 @@
 - Started on `phase-5-cms` from synchronized `main` at `5a6307b` (includes the phase-4a merge).
 - Baseline review: the app has a public static page and FastAPI routes, but no CMS/admin implementation. Existing PostgreSQL migrations cover leads and email logs.
 - CMS work will be delivered in small slices with focused tests. The original public page is retained as the fallback during the template/data migration.
+- Added content/media/audit models and an Alembic migration, plus validation, in-memory render/prompt caching, dynamic SEO routes, admin CRUD/auth/CSRF, upload processing and the seed CLI.
+- Moved the original homepage into the fallback location and added an autoescaped Jinja2 public template that preserves the original body text and CSS class set when seeded.
+- Added CMS operations guidance. Testing and external CI review remain in progress.
