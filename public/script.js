@@ -179,6 +179,191 @@ form?.addEventListener('submit', async (e) => {
 });
 
 
+// ── CONTACT FORM ─────────────────────────────────────────────
+const contactForm = document.getElementById('contactForm');
+const contactSubmit = document.getElementById('contactSubmit');
+const contactStatus = document.getElementById('contactStatus');
+
+const contactFields = {
+    name: document.getElementById('contactName'),
+    email: document.getElementById('contactEmail'),
+    message: document.getElementById('contactMessage'),
+    consent: document.getElementById('contactConsent'),
+    website: document.getElementById('contactWebsite'),
+};
+
+function clearContactFeedback() {
+    Object.keys(contactFields).forEach(key => {
+        const el = contactFields[key];
+        const errEl = document.getElementById(`contactError-${key}`);
+        el?.removeAttribute('aria-invalid');
+        if (errEl) errEl.textContent = '';
+    });
+    if (contactStatus) {
+        contactStatus.textContent = '';
+        contactStatus.className = 'form-status';
+    }
+}
+
+function setContactFieldError(field, message) {
+    const el = contactFields[field];
+    const errEl = document.getElementById(`contactError-${field}`);
+    if (el && field !== 'website') {
+        el.setAttribute('aria-invalid', 'true');
+    }
+    if (errEl) {
+        errEl.textContent = String(message);
+        return true;
+    }
+    return false;
+}
+
+function applyServerValidationErrors(data) {
+    let assignedFieldError = false;
+
+    const fieldMaps = [data?.errors, data?.fields];
+    for (const map of fieldMaps) {
+        if (map && typeof map === 'object' && !Array.isArray(map)) {
+            for (const [field, val] of Object.entries(map)) {
+                const msg = Array.isArray(val) ? val[0] : val;
+                if (msg && setContactFieldError(field, msg)) {
+                    assignedFieldError = true;
+                }
+            }
+        }
+    }
+
+    if (Array.isArray(data?.detail)) {
+        for (const item of data.detail) {
+            if (!item || typeof item !== 'object') continue;
+            const loc = Array.isArray(item.loc) ? item.loc : [];
+            const field = loc.length > 0 ? String(loc[loc.length - 1]) : '';
+            const msg = item.msg || 'Invalid value';
+            if (field && setContactFieldError(field, msg)) {
+                assignedFieldError = true;
+            }
+        }
+    }
+
+    if (contactStatus) {
+        contactStatus.className = 'form-status error';
+        if (typeof data?.error === 'string') {
+            contactStatus.textContent = data.error;
+        } else if (typeof data?.message === 'string') {
+            contactStatus.textContent = data.message;
+        } else if (typeof data?.detail === 'string') {
+            contactStatus.textContent = data.detail;
+        } else if (!assignedFieldError) {
+            contactStatus.textContent = 'Please check your input and try again.';
+        } else {
+            contactStatus.textContent = 'Please review the highlighted fields.';
+        }
+    }
+}
+
+let isSubmittingContact = false;
+
+contactForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (isSubmittingContact) return;
+
+    clearContactFeedback();
+
+    const payload = {
+        name: contactFields.name?.value.trim() || '',
+        email: contactFields.email?.value.trim() || '',
+        message: contactFields.message?.value.trim() || '',
+        consent: Boolean(contactFields.consent?.checked),
+        website: contactFields.website?.value || '',
+    };
+
+    let firstInvalid = null;
+    if (!payload.name) {
+        setContactFieldError('name', 'Please enter your name.');
+        firstInvalid = firstInvalid || contactFields.name;
+    }
+    if (!payload.email) {
+        setContactFieldError('email', 'Please enter your email address.');
+        firstInvalid = firstInvalid || contactFields.email;
+    }
+    if (!payload.message) {
+        setContactFieldError('message', 'Please enter a message.');
+        firstInvalid = firstInvalid || contactFields.message;
+    }
+    if (!payload.consent) {
+        setContactFieldError('consent', 'Please agree to the privacy policy to continue.');
+        firstInvalid = firstInvalid || contactFields.consent;
+    }
+
+    if (firstInvalid) {
+        firstInvalid.focus();
+        return;
+    }
+
+    isSubmittingContact = true;
+    if (contactSubmit) {
+        contactSubmit.disabled = true;
+        contactSubmit.textContent = 'SENDING...';
+    }
+
+    try {
+        const res = await fetch('/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        });
+
+        const data = await res.json().catch(() => null);
+
+        if (res.status === 201 || (res.ok && data?.status === 'received')) {
+            contactForm.reset();
+            if (contactStatus) {
+                contactStatus.className = 'form-status success';
+                contactStatus.textContent = 'Message received. Thank you for reaching out!';
+            }
+            return;
+        }
+
+        if (res.status === 422) {
+            applyServerValidationErrors(data);
+            return;
+        }
+
+        if (res.status === 429) {
+            if (contactStatus) {
+                contactStatus.className = 'form-status error';
+                const msg = typeof data?.message === 'string'
+                    ? data.message
+                    : (typeof data?.error === 'string'
+                        ? data.error
+                        : 'Too many messages sent. Please wait a moment and try again.');
+                contactStatus.textContent = msg;
+            }
+            return;
+        }
+
+        if (contactStatus) {
+            contactStatus.className = 'form-status error';
+            const fallback = typeof data?.error === 'string'
+                ? data.error
+                : 'Unable to send your message right now. Please try emailing directly.';
+            contactStatus.textContent = fallback;
+        }
+    } catch (_err) {
+        if (contactStatus) {
+            contactStatus.className = 'form-status error';
+            contactStatus.textContent = 'Network error while sending. Please try again or email directly.';
+        }
+    } finally {
+        isSubmittingContact = false;
+        if (contactSubmit) {
+            contactSubmit.disabled = false;
+            contactSubmit.textContent = 'SEND MESSAGE ↗';
+        }
+    }
+});
+
+
 // ── SMOOTH SCROLL FOR NAV LINKS ──────────────────────────────
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function (e) {
