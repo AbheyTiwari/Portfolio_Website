@@ -53,7 +53,10 @@ document.addEventListener('keydown', (e) => {
 function addMessage(text, role) {
     const div = document.createElement('div');
     div.className = `ai-msg ${role}`;
-    div.innerHTML = `<div class="msg-bubble">${text}</div>`;
+    const bubble = document.createElement('div');
+    bubble.className = 'msg-bubble';
+    bubble.textContent = text;
+    div.appendChild(bubble);
     messages?.appendChild(div);
     if (messages) messages.scrollTop = messages.scrollHeight;
 }
@@ -62,7 +65,10 @@ function addTyping() {
     const div = document.createElement('div');
     div.className = 'ai-msg assistant typing-indicator';
     div.id = 'typingDot';
-    div.innerHTML = '<div class="msg-bubble"><span></span><span></span><span></span></div>';
+    const bubble = document.createElement('div');
+    bubble.className = 'msg-bubble';
+    for (let i = 0; i < 3; i++) bubble.appendChild(document.createElement('span'));
+    div.appendChild(bubble);
     messages?.appendChild(div);
     if (messages) messages.scrollTop = messages.scrollHeight;
 }
@@ -96,7 +102,7 @@ form?.addEventListener('submit', async (e) => {
     } catch (err) {
         removeTyping();
         addMessage(
-            'Backend not connected. Start the server with:<br><code>uvicorn main:app --reload --port 8000</code>',
+            'The assistant is temporarily unavailable. Please try again shortly.',
             'assistant'
         );
     }
