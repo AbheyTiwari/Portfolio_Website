@@ -44,8 +44,8 @@
 
     <section class="privacy-section">
         <h2>DATABASE, IP ADDRESS &amp; RETENTION</h2>
-        <p>The database currently contains schema only; this application does not write lead or email-log records. The lead schema has fields for name, email, message, consent, a 64-character hashed IP address, and an optional transcript excerpt, but those fields are not currently populated. The application does not persist a raw IP address or an IP hash. It uses the client IP temporarily as the in-memory per-IP rate-limit key.</p>
-        <p>There is no database retention period for lead or email-log records because the application does not currently create them. Chat history follows the 30-minute idle expiry described above. Email copies, if sent, follow the email provider's and recipient mailbox's retention policies.</p>
+        <p>This application does not currently write lead or email-log records. Its migration defines lead fields for name, email, message, consent, a 64-character hashed IP address, and an optional transcript excerpt, but the application has no code path that populates them. The application does not persist a raw IP address or an IP hash. It uses the client IP temporarily as the in-memory per-IP rate-limit key.</p>
+        <p>The application has no retention policy for lead or email-log records because it does not create them. Chat history follows the 30-minute idle expiry described above. Email copies, if sent, follow the email provider's and recipient mailbox's retention policies.</p>
     </section>
 
     <section class="privacy-section">
