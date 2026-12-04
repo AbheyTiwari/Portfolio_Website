@@ -44,6 +44,10 @@ def create_chat_router(settings: Settings, limiter: Limiter) -> APIRouter:
         sid = request.state.session_id
         ai_service = request.app.state.ai_service
 
+        published_prompt = request.app.state.content_service.prompt()
+        if published_prompt and hasattr(ai_service, "system_prompt"):
+            ai_service.system_prompt = published_prompt
+
         if not ai_service.configured:
             return ChatResponse(reply=ai_service.unavailable_reply())
 
