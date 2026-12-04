@@ -9,12 +9,20 @@ const navMobile    = document.getElementById('navMobile');
 
 function closeMobile() {
     navMobile?.classList.remove('open');
-    if (mobileToggle) mobileToggle.textContent = '☰';
+    if (mobileToggle) {
+        mobileToggle.textContent = '☰';
+        mobileToggle.setAttribute('aria-expanded', 'false');
+    }
 }
 
 mobileToggle?.addEventListener('click', () => {
-    const isOpen = navMobile.classList.toggle('open');
+    const isOpen = navMobile?.classList.toggle('open');
     mobileToggle.textContent = isOpen ? '✕' : '☰';
+    mobileToggle.setAttribute('aria-expanded', String(Boolean(isOpen)));
+});
+
+navMobile?.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', closeMobile);
 });
 
 
