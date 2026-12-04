@@ -21,6 +21,11 @@
 *, *::before, *::after {
     margin: 0; padding: 0;
     box-sizing: border-box;
+}
+
+body.custom-cursor-active *,
+body.custom-cursor-active *::before,
+body.custom-cursor-active *::after {
     cursor: none !important;
 }
 
@@ -997,4 +1002,9 @@ body {
     .ai-fab .ai-fab-label { display: none; }
     .ai-fab { padding: 0.9rem; border-radius: 0; }
     .ai-modal { bottom: 5rem; right: 1rem; left: 1rem; width: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .word, .scroll-circle, .marquee-track, .ai-fab-icon { animation: none; }
 }

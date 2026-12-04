@@ -142,19 +142,22 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 (function () {
     'use strict';
 
+    const finePointerQuery = window.matchMedia('(pointer: fine)');
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!finePointerQuery.matches || reducedMotionQuery.matches) {
+        return;
+    }
+
     // ── SETUP CANVAS ─────────────────────────────────────────
     const canvas = document.createElement('canvas');
     canvas.id = 'cursor-canvas';
-    canvas.style.cssText = `
-        position:fixed;top:0;left:0;
-        width:100vw;height:100vh;
-        pointer-events:none;z-index:99999;
-    `;
     document.body.appendChild(canvas);
 
     const label = document.createElement('div');
     label.id = 'cursor-label';
     document.body.appendChild(label);
+
+    document.body.classList.add('custom-cursor-active');
 
     const ctx = canvas.getContext('2d');
     let W, H;
@@ -425,8 +428,17 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 
     // ── MAIN LOOP ─────────────────────────────────────────────
     let lastDrip = 0;
+    let rafId = null;
+
+    function isEffectAllowed() {
+        return !document.hidden && finePointerQuery.matches && !reducedMotionQuery.matches;
+    }
 
     function loop(timestamp) {
+        if (!isEffectAllowed()) {
+            rafId = null;
+            return;
+        }
         t = timestamp * 0.001;
 
         ctx.clearRect(0, 0, W, H);
@@ -461,13 +473,52 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             label.style.transform = `translate(calc(${cx}px - 50%), calc(${cy}px + 28px))`;
         }
 
-        requestAnimationFrame(loop);
+        rafId = requestAnimationFrame(loop);
     }
 
-    requestAnimationFrame(loop);
+    function startLoop() {
+        if (rafId === null && isEffectAllowed()) {
+            rafId = requestAnimationFrame(loop);
+        }
+    }
+
+    function stopLoop() {
+        if (rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+        }
+    }
+
+    function handleEnvironmentChange() {
+        if (finePointerQuery.matches && !reducedMotionQuery.matches) {
+            document.body.classList.add('custom-cursor-active');
+            canvas.hidden = false;
+            startLoop();
+        } else {
+            stopLoop();
+            ctx.clearRect(0, 0, W, H);
+            label.classList.remove('visible');
+            document.body.classList.remove('custom-cursor-active');
+            canvas.hidden = true;
+        }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            stopLoop();
+        } else {
+            startLoop();
+        }
+    });
+
+    finePointerQuery.addEventListener('change', handleEnvironmentChange);
+    reducedMotionQuery.addEventListener('change', handleEnvironmentChange);
+
+    startLoop();
 
     // ── CLICK BURST ───────────────────────────────────────────
     document.addEventListener('click', () => {
+        if (!isEffectAllowed()) return;
         for (let i = 0; i < 5; i++) spawnDrip();
     });
 
