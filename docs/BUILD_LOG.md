@@ -12,3 +12,4 @@
 - Slice 2 adds the server-rendered public view, dynamic sitemap/robots and media endpoints, signed admin session/CSRF protections, CRUD/upload handling, vendored htmx, and the seed command.
 - Local verification: 44 tests passed and 1 PostgreSQL-only migration test skipped on Python 3.13; `pip-audit -r requirements.txt` found no known vulnerabilities. The full PostgreSQL migration check and full-history gitleaks check run in GitHub Actions.
 - CI follow-up: fixed the original migration's duplicate PostgreSQL ENUM creation (manual type creation now disables SQLAlchemy's implicit duplicate DDL); schema and tests remain unchanged.
+- CI follow-up: isolated the production-settings test from the temporary PostgreSQL environment variables injected by the CI service; its assertions are unchanged.

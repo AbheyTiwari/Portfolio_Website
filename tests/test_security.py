@@ -211,7 +211,10 @@ def test_reset_only_affects_callers_session(clients, reset_state):
     assert len(reset_state.store.sessions[two].history) == 2
 
 
-def test_production_settings_fail_without_database_and_hash_secret():
+def test_production_settings_fail_without_database_and_hash_secret(monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("DB_URL", raising=False)
+    monkeypatch.delenv("IP_HASH_SECRET", raising=False)
     with pytest.raises(ValidationError, match="DATABASE_URL, IP_HASH_SECRET"):
         Settings(_env_file=None, env="production")
 
