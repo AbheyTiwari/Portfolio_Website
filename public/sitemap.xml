@@ -2,32 +2,20 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
    <url>
       <loc>https://portfolio-website-ckqp.onrender.com/</loc>
-      <lastmod>2026-05-20</lastmod>
+      <lastmod>2026-12-04</lastmod>
       <changefreq>monthly</changefreq>
       <priority>1.0</priority>
    </url>
    <url>
-      <loc>https://portfolio-website-ckqp.onrender.com/#work</loc>
-      <lastmod>2026-05-20</lastmod>
-      <changefreq>monthly</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
-      <loc>https://portfolio-website-ckqp.onrender.com/#experience</loc>
-      <lastmod>2026-05-20</lastmod>
-      <changefreq>monthly</changefreq>
-      <priority>0.7</priority>
-   </url>
-   <url>
-      <loc>https://portfolio-website-ckqp.onrender.com/#skills</loc>
-      <lastmod>2026-05-20</lastmod>
+      <loc>https://portfolio-website-ckqp.onrender.com/card/</loc>
+      <lastmod>2026-12-04</lastmod>
       <changefreq>monthly</changefreq>
       <priority>0.6</priority>
    </url>
    <url>
-      <loc>https://portfolio-website-ckqp.onrender.com/#contact</loc>
-      <lastmod>2026-05-20</lastmod>
-      <changefreq>monthly</changefreq>
-      <priority>0.6</priority>
+      <loc>https://portfolio-website-ckqp.onrender.com/privacy/</loc>
+      <lastmod>2026-12-04</lastmod>
+      <changefreq>yearly</changefreq>
+      <priority>0.3</priority>
    </url>
 </urlset>

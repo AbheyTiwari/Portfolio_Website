@@ -9,12 +9,20 @@ const navMobile    = document.getElementById('navMobile');
 
 function closeMobile() {
     navMobile?.classList.remove('open');
-    if (mobileToggle) mobileToggle.textContent = '☰';
+    if (mobileToggle) {
+        mobileToggle.textContent = '☰';
+        mobileToggle.setAttribute('aria-expanded', 'false');
+    }
 }
 
 mobileToggle?.addEventListener('click', () => {
-    const isOpen = navMobile.classList.toggle('open');
+    const isOpen = navMobile?.classList.toggle('open');
     mobileToggle.textContent = isOpen ? '✕' : '☰';
+    mobileToggle.setAttribute('aria-expanded', String(Boolean(isOpen)));
+});
+
+navMobile?.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', closeMobile);
 });
 
 
@@ -30,24 +38,76 @@ const form     = document.getElementById('aiForm');
 const input    = document.getElementById('aiInput');
 const messages = document.getElementById('aiMessages');
 
+let lastFocusedBeforeModal = null;
+
+function getModalFocusable() {
+    if (!modal) return [];
+    return Array.from(
+        modal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    ).filter(el => el.offsetParent !== null);
+}
+
 function openModal() {
+    lastFocusedBeforeModal = document.activeElement instanceof HTMLElement ? document.activeElement : fab;
     modal?.classList.add('open');
     overlay?.classList.add('open');
+    modal?.setAttribute('aria-hidden', 'false');
+    fab?.setAttribute('aria-expanded', 'true');
     input?.focus();
 }
 
 function closeModal() {
-    modal?.classList.remove('open');
+    if (!modal?.classList.contains('open')) return;
+    modal.classList.remove('open');
     overlay?.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    fab?.setAttribute('aria-expanded', 'false');
+    if (lastFocusedBeforeModal && lastFocusedBeforeModal.isConnected) {
+        lastFocusedBeforeModal.focus();
+    } else {
+        fab?.focus();
+    }
 }
 
 fab?.addEventListener('click', openModal);
 closeBtn?.addEventListener('click', closeModal);
 overlay?.addEventListener('click', closeModal);
 
-// Close on Escape
+// Escape & focus trap
 document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeModal();
+    if (e.key === 'Escape') {
+        if (modal?.classList.contains('open')) {
+            e.preventDefault();
+            closeModal();
+            return;
+        }
+        if (navMobile?.classList.contains('open')) {
+            closeMobile();
+            mobileToggle?.focus();
+        }
+        return;
+    }
+
+    if (e.key === 'Tab' && modal?.classList.contains('open')) {
+        const focusable = getModalFocusable();
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+        }
+    }
+});
+
+// Keep latest messages visible when mobile on-screen keyboard resizes visualViewport
+window.visualViewport?.addEventListener('resize', () => {
+    if (modal?.classList.contains('open') && messages) {
+        messages.scrollTop = messages.scrollHeight;
+    }
 });
 
 function addMessage(text, role) {
@@ -93,11 +153,21 @@ form?.addEventListener('submit', async (e) => {
             body: JSON.stringify({ message: text }),
         });
 
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-        const data = await res.json();
+        const data = await res.json().catch(() => null);
         removeTyping();
-        addMessage(data.reply, 'assistant');
+
+        if (!res.ok) {
+            const msg = typeof data?.message === 'string'
+                ? data.message
+                : 'The assistant is temporarily unavailable. Please try again shortly.';
+            addMessage(msg, 'assistant');
+            return;
+        }
+
+        const reply = typeof data?.reply === 'string'
+            ? data.reply
+            : 'The assistant is temporarily unavailable. Please try again shortly.';
+        addMessage(reply, 'assistant');
 
     } catch (err) {
         removeTyping();
@@ -105,6 +175,191 @@ form?.addEventListener('submit', async (e) => {
             'The assistant is temporarily unavailable. Please try again shortly.',
             'assistant'
         );
+    }
+});
+
+
+// ── CONTACT FORM ─────────────────────────────────────────────
+const contactForm = document.getElementById('contactForm');
+const contactSubmit = document.getElementById('contactSubmit');
+const contactStatus = document.getElementById('contactStatus');
+
+const contactFields = {
+    name: document.getElementById('contactName'),
+    email: document.getElementById('contactEmail'),
+    message: document.getElementById('contactMessage'),
+    consent: document.getElementById('contactConsent'),
+    website: document.getElementById('contactWebsite'),
+};
+
+function clearContactFeedback() {
+    Object.keys(contactFields).forEach(key => {
+        const el = contactFields[key];
+        const errEl = document.getElementById(`contactError-${key}`);
+        el?.removeAttribute('aria-invalid');
+        if (errEl) errEl.textContent = '';
+    });
+    if (contactStatus) {
+        contactStatus.textContent = '';
+        contactStatus.className = 'form-status';
+    }
+}
+
+function setContactFieldError(field, message) {
+    const el = contactFields[field];
+    const errEl = document.getElementById(`contactError-${field}`);
+    if (el && field !== 'website') {
+        el.setAttribute('aria-invalid', 'true');
+    }
+    if (errEl) {
+        errEl.textContent = String(message);
+        return true;
+    }
+    return false;
+}
+
+function applyServerValidationErrors(data) {
+    let assignedFieldError = false;
+
+    const fieldMaps = [data?.errors, data?.fields];
+    for (const map of fieldMaps) {
+        if (map && typeof map === 'object' && !Array.isArray(map)) {
+            for (const [field, val] of Object.entries(map)) {
+                const msg = Array.isArray(val) ? val[0] : val;
+                if (msg && setContactFieldError(field, msg)) {
+                    assignedFieldError = true;
+                }
+            }
+        }
+    }
+
+    if (Array.isArray(data?.detail)) {
+        for (const item of data.detail) {
+            if (!item || typeof item !== 'object') continue;
+            const loc = Array.isArray(item.loc) ? item.loc : [];
+            const field = loc.length > 0 ? String(loc[loc.length - 1]) : '';
+            const msg = item.msg || 'Invalid value';
+            if (field && setContactFieldError(field, msg)) {
+                assignedFieldError = true;
+            }
+        }
+    }
+
+    if (contactStatus) {
+        contactStatus.className = 'form-status error';
+        if (typeof data?.error === 'string') {
+            contactStatus.textContent = data.error;
+        } else if (typeof data?.message === 'string') {
+            contactStatus.textContent = data.message;
+        } else if (typeof data?.detail === 'string') {
+            contactStatus.textContent = data.detail;
+        } else if (!assignedFieldError) {
+            contactStatus.textContent = 'Please check your input and try again.';
+        } else {
+            contactStatus.textContent = 'Please review the highlighted fields.';
+        }
+    }
+}
+
+let isSubmittingContact = false;
+
+contactForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (isSubmittingContact) return;
+
+    clearContactFeedback();
+
+    const payload = {
+        name: contactFields.name?.value.trim() || '',
+        email: contactFields.email?.value.trim() || '',
+        message: contactFields.message?.value.trim() || '',
+        consent: Boolean(contactFields.consent?.checked),
+        website: contactFields.website?.value || '',
+    };
+
+    let firstInvalid = null;
+    if (!payload.name) {
+        setContactFieldError('name', 'Please enter your name.');
+        firstInvalid = firstInvalid || contactFields.name;
+    }
+    if (!payload.email) {
+        setContactFieldError('email', 'Please enter your email address.');
+        firstInvalid = firstInvalid || contactFields.email;
+    }
+    if (!payload.message) {
+        setContactFieldError('message', 'Please enter a message.');
+        firstInvalid = firstInvalid || contactFields.message;
+    }
+    if (!payload.consent) {
+        setContactFieldError('consent', 'Please agree to the privacy policy to continue.');
+        firstInvalid = firstInvalid || contactFields.consent;
+    }
+
+    if (firstInvalid) {
+        firstInvalid.focus();
+        return;
+    }
+
+    isSubmittingContact = true;
+    if (contactSubmit) {
+        contactSubmit.disabled = true;
+        contactSubmit.textContent = 'SENDING...';
+    }
+
+    try {
+        const res = await fetch('/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        });
+
+        const data = await res.json().catch(() => null);
+
+        if (res.status === 201 || (res.ok && data?.status === 'received')) {
+            contactForm.reset();
+            if (contactStatus) {
+                contactStatus.className = 'form-status success';
+                contactStatus.textContent = 'Message received. Thank you for reaching out!';
+            }
+            return;
+        }
+
+        if (res.status === 422) {
+            applyServerValidationErrors(data);
+            return;
+        }
+
+        if (res.status === 429) {
+            if (contactStatus) {
+                contactStatus.className = 'form-status error';
+                const msg = typeof data?.message === 'string'
+                    ? data.message
+                    : (typeof data?.error === 'string'
+                        ? data.error
+                        : 'Too many messages sent. Please wait a moment and try again.');
+                contactStatus.textContent = msg;
+            }
+            return;
+        }
+
+        if (contactStatus) {
+            contactStatus.className = 'form-status error';
+            const fallback = typeof data?.error === 'string'
+                ? data.error
+                : 'Unable to send your message right now. Please try emailing directly.';
+            contactStatus.textContent = fallback;
+        }
+    } catch (_err) {
+        if (contactStatus) {
+            contactStatus.className = 'form-status error';
+            contactStatus.textContent = 'Network error while sending. Please try again or email directly.';
+        }
+    } finally {
+        isSubmittingContact = false;
+        if (contactSubmit) {
+            contactSubmit.disabled = false;
+            contactSubmit.textContent = 'SEND MESSAGE ↗';
+        }
     }
 });
 
@@ -134,19 +389,22 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 (function () {
     'use strict';
 
+    const finePointerQuery = window.matchMedia('(pointer: fine)');
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!finePointerQuery.matches || reducedMotionQuery.matches) {
+        return;
+    }
+
     // ── SETUP CANVAS ─────────────────────────────────────────
     const canvas = document.createElement('canvas');
     canvas.id = 'cursor-canvas';
-    canvas.style.cssText = `
-        position:fixed;top:0;left:0;
-        width:100vw;height:100vh;
-        pointer-events:none;z-index:99999;
-    `;
     document.body.appendChild(canvas);
 
     const label = document.createElement('div');
     label.id = 'cursor-label';
     document.body.appendChild(label);
+
+    document.body.classList.add('custom-cursor-active');
 
     const ctx = canvas.getContext('2d');
     let W, H;
@@ -417,8 +675,17 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 
     // ── MAIN LOOP ─────────────────────────────────────────────
     let lastDrip = 0;
+    let rafId = null;
+
+    function isEffectAllowed() {
+        return !document.hidden && finePointerQuery.matches && !reducedMotionQuery.matches;
+    }
 
     function loop(timestamp) {
+        if (!isEffectAllowed()) {
+            rafId = null;
+            return;
+        }
         t = timestamp * 0.001;
 
         ctx.clearRect(0, 0, W, H);
@@ -453,13 +720,52 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             label.style.transform = `translate(calc(${cx}px - 50%), calc(${cy}px + 28px))`;
         }
 
-        requestAnimationFrame(loop);
+        rafId = requestAnimationFrame(loop);
     }
 
-    requestAnimationFrame(loop);
+    function startLoop() {
+        if (rafId === null && isEffectAllowed()) {
+            rafId = requestAnimationFrame(loop);
+        }
+    }
+
+    function stopLoop() {
+        if (rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+        }
+    }
+
+    function handleEnvironmentChange() {
+        if (finePointerQuery.matches && !reducedMotionQuery.matches) {
+            document.body.classList.add('custom-cursor-active');
+            canvas.hidden = false;
+            startLoop();
+        } else {
+            stopLoop();
+            ctx.clearRect(0, 0, W, H);
+            label.classList.remove('visible');
+            document.body.classList.remove('custom-cursor-active');
+            canvas.hidden = true;
+        }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            stopLoop();
+        } else {
+            startLoop();
+        }
+    });
+
+    finePointerQuery.addEventListener('change', handleEnvironmentChange);
+    reducedMotionQuery.addEventListener('change', handleEnvironmentChange);
+
+    startLoop();
 
     // ── CLICK BURST ───────────────────────────────────────────
     document.addEventListener('click', () => {
+        if (!isEffectAllowed()) return;
         for (let i = 0; i < 5; i++) spawnDrip();
     });
 

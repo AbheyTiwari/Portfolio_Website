@@ -13,24 +13,24 @@
     <!-- Open Graph -->
     <meta property="og:title" content="Abhey Tiwari | AI Engineer | RAG & Agentic AI">
     <meta property="og:description" content="Building production-ready RAG pipelines, agentic AI systems, and local LLM deployments. Best Paper Award — NSAC 2026.">
-    <meta property="og:image" content="https://portfolio-website-ckqp.onrender.com/abhey.png">
+    <meta property="og:image" content="https://portfolio-website-ckqp.onrender.com/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Abhey Tiwari — AI Engineer specializing in RAG pipelines, agentic AI, and local LLM systems">
     <meta property="og:url" content="https://portfolio-website-ckqp.onrender.com/">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Abhey Tiwari | AI Engineer">
     <meta name="twitter:description" content="Building production-ready RAG pipelines, agentic AI and local LLM systems.">
-    <meta name="twitter:image" content="https://portfolio-website-ckqp.onrender.com/abhey.png">
+    <meta name="twitter:image" content="https://portfolio-website-ckqp.onrender.com/og-image.jpg">
 
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href="abhey.png">
+    <link rel="icon" type="image/png" href="favicon.png">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-
-    <!-- Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <link rel="stylesheet" href="styles.css">
 
@@ -41,7 +41,7 @@
         "@type": "Person",
         "name": "Abhey Tiwari",
         "url": "https://portfolio-website-ckqp.onrender.com/",
-        "image": "https://portfolio-website-ckqp.onrender.com/abhey.png",
+        "image": "https://portfolio-website-ckqp.onrender.com/images/abhey-tiwari-1344.webp",
         "sameAs": [
             "https://github.com/AbheyTiwari",
             "https://www.linkedin.com/in/abheytiwari/"
@@ -62,10 +62,6 @@
 </head>
 <body>
 
-<!-- ── CURSOR (holographic canvas) ── -->
-<canvas id="cursor-canvas"></canvas>
-<div id="cursor-label"></div>
-
 <!-- ── NAV ── -->
 <nav class="nav">
     <div class="nav-left">
@@ -78,14 +74,14 @@
         <a href="#experience">Experience</a>
         <a href="#contact">Contact</a>
     </div>
-    <button class="mobile-toggle" id="mobileToggle">☰</button>
+    <button class="mobile-toggle" id="mobileToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navMobile">☰</button>
 </nav>
 
 <div class="nav-mobile" id="navMobile">
-    <a href="#work"       onclick="closeMobile()">Work</a>
-    <a href="#skills"     onclick="closeMobile()">Skills</a>
-    <a href="#experience" onclick="closeMobile()">Experience</a>
-    <a href="#contact"    onclick="closeMobile()">Contact</a>
+    <a href="#work">Work</a>
+    <a href="#skills">Skills</a>
+    <a href="#experience">Experience</a>
+    <a href="#contact">Contact</a>
 </div>
 
 <!-- ── HERO ── -->
@@ -97,7 +93,6 @@
     </div>
 
     <div class="hero-headline">
-        <h1 class="seo-name">Abhey Tiwari</h1>
         <h1>
             <span class="line-wrap"><span class="word">BUILDING</span></span>
             <span class="line-wrap italic-serif"><span class="word">Privacy-First</span></span>
@@ -106,7 +101,12 @@
     </div>
 
     <div class="hero-visual">
-        <img src="abhey.png" alt="Abstract AI Visual">
+        <img src="images/abhey-tiwari-800.webp"
+             srcset="images/abhey-tiwari-480.webp 480w, images/abhey-tiwari-800.webp 800w, images/abhey-tiwari-1344.webp 1344w"
+             sizes="(max-width: 900px) calc(100vw - 3rem), 46vw"
+             alt="Portrait of Abhey Tiwari, AI Engineer"
+             width="1344" height="768"
+             fetchpriority="high" decoding="async">
     </div>
 
     <div class="hero-bottom">
@@ -117,7 +117,7 @@
         </p>
         <div class="hero-actions">
             <a href="#work" class="btn-raw">VIEW WORK ↓</a>
-            <a href="Abhey_Tiwari_CV%205.pdf" download class="btn-raw btn-outline">RESUME ↗</a>
+            <a href="abhey-tiwari-resume.pdf" download class="btn-raw btn-outline">RESUME ↗</a>
         </div>
     </div>
 
@@ -127,7 +127,10 @@
     <div class="scroll-hint">
         <div class="scroll-circle">
             <span>SCROLL</span>
-            <i class="fas fa-arrow-down"></i>
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14"/>
+                <path d="m19 12-7 7-7-7"/>
+            </svg>
         </div>
     </div>
 </section>
@@ -165,7 +168,12 @@
     <!-- FEATURED -->
     <article class="project-featured" data-num="01">
         <div class="project-img-wrap">
-            <img src="maitri.jpeg" alt="Maitri AI Emotion Detection">
+            <img src="images/maitri-ai-800.webp"
+                 srcset="images/maitri-ai-480.webp 480w, images/maitri-ai-800.webp 800w, images/maitri-ai-1200.webp 1200w"
+                 sizes="(max-width: 900px) calc(100vw - 3rem), 54vw"
+                 alt="Maitri AI offline mental health companion interface showing local emotion detection"
+                 width="1200" height="624"
+                 loading="lazy" decoding="async">
             <div class="project-img-label">Maitri AI / Privacy-First Mental Health</div>
             <a href="https://github.com/AbheyTiwari/Maitri.git" target="_blank" class="project-img-link">↗</a>
         </div>
@@ -247,7 +255,12 @@
 
         <article class="project-card" data-num="06">
             <div class="project-img-wrap">
-                <img src="bugfinner.jfif" alt="BugFiner AI">
+                <img src="images/bugfiner-ai-800.webp"
+                     srcset="images/bugfiner-ai-480.webp 480w, images/bugfiner-ai-800.webp 800w, images/bugfiner-ai-1200.webp 1200w"
+                     sizes="(max-width: 640px) calc(100vw - 3rem), (max-width: 1100px) 46vw, 31vw"
+                     alt="BugFiner AI converting natural language bug reports into Playwright browser tests"
+                     width="1200" height="592"
+                     loading="lazy" decoding="async">
                 <div class="project-img-label">BugFiner AI / QA Automation</div>
                 <a href="https://github.com/AbheyTiwari/AI_bug_finder..git" target="_blank" class="project-img-link">↗</a>
             </div>
@@ -261,7 +274,12 @@
 
         <article class="project-card" data-num="07">
             <div class="project-img-wrap">
-                <img src="quizard.jpg" alt="Quizard PDF Assistant">
+                <img src="images/quizard-800.webp"
+                     srcset="images/quizard-480.webp 480w, images/quizard-800.webp 800w, images/quizard-1200.webp 1200w"
+                     sizes="(max-width: 640px) calc(100vw - 3rem), (max-width: 1100px) 46vw, 31vw"
+                     alt="Quizard AI PDF question-answering workspace"
+                     width="1200" height="563"
+                     loading="lazy" decoding="async">
                 <div class="project-img-label">Quizard / PDF Q&A Tool</div>
                 <a href="https://github.com/AbheyTiwari/Quizard" target="_blank" class="project-img-link">↗</a>
             </div>
@@ -275,7 +293,12 @@
 
         <article class="project-card" data-num="08">
             <div class="project-img-wrap">
-                <img src="cancer.jpg" alt="Cancer Detection AI">
+                <img src="images/cancer-detection-ai-800.webp"
+                     srcset="images/cancer-detection-ai-480.webp 480w, images/cancer-detection-ai-800.webp 800w, images/cancer-detection-ai-1200.webp 1200w"
+                     sizes="(max-width: 640px) calc(100vw - 3rem), (max-width: 1100px) 46vw, 31vw"
+                     alt="Cancer Detection AI dashboard analyzing MRI and skin lesion images"
+                     width="1200" height="538"
+                     loading="lazy" decoding="async">
                 <div class="project-img-label">Cancer Detection AI / Medical</div>
                 <a href="https://github.com/AbheyTiwari/MRI-SkinCancer-AI" target="_blank" class="project-img-link">↗</a>
             </div>
@@ -306,7 +329,12 @@
 
         <article class="project-card" data-num="10">
             <div class="project-img-wrap">
-                <img src="fileshare.jfif" alt="FileShare AI">
+                <img src="images/fileshare-800.webp"
+                     srcset="images/fileshare-480.webp 480w, images/fileshare-800.webp 800w, images/fileshare-1200.webp 1200w"
+                     sizes="(max-width: 640px) calc(100vw - 3rem), (max-width: 1100px) 46vw, 31vw"
+                     alt="FileShare privacy-first local network file sharing interface"
+                     width="1200" height="643"
+                     loading="lazy" decoding="async">
                 <div class="project-img-label">FileShare / Privacy LAN</div>
                 <a href="https://github.com/AbheyTiwari/FileShare" target="_blank" class="project-img-link">↗</a>
             </div>
@@ -331,7 +359,7 @@
         <h2 class="skills-title">WHAT<br>I <em>BUILD</em><br>WITH</h2>
         <div class="skills-columns">
             <div class="skill-col">
-                <h4>AI / ML SYSTEMS</h4>
+                <h3>AI / ML SYSTEMS</h3>
                 <ul>
                     <li>LLMs & Prompt Engineering</li>
                     <li>RAG Pipelines</li>
@@ -342,7 +370,7 @@
                 </ul>
             </div>
             <div class="skill-col">
-                <h4>LANGUAGES & FRAMEWORKS</h4>
+                <h3>LANGUAGES & FRAMEWORKS</h3>
                 <ul>
                     <li>Python</li>
                     <li>C++</li>
@@ -353,7 +381,7 @@
                 </ul>
             </div>
             <div class="skill-col">
-                <h4>DATA & VECTORS</h4>
+                <h3>DATA & VECTORS</h3>
                 <ul>
                     <li>FAISS</li>
                     <li>ChromaDB</li>
@@ -363,7 +391,7 @@
                 </ul>
             </div>
             <div class="skill-col">
-                <h4>INFRASTRUCTURE</h4>
+                <h3>INFRASTRUCTURE</h3>
                 <ul>
                     <li>Linux</li>
                     <li>Git / GitHub</li>
@@ -519,6 +547,40 @@
                     <span class="contact-val">@abheytiwari ↗</span>
                 </a>
             </div>
+
+            <form class="contact-form" id="contactForm" novalidate>
+                <div class="form-field">
+                    <label for="contactName">NAME</label>
+                    <input type="text" id="contactName" name="name" required autocomplete="name" maxlength="120" placeholder="Your name" aria-describedby="contactError-name">
+                    <p class="field-error" id="contactError-name" aria-live="polite"></p>
+                </div>
+                <div class="form-field">
+                    <label for="contactEmail">EMAIL</label>
+                    <input type="email" id="contactEmail" name="email" required autocomplete="email" maxlength="254" placeholder="you@example.com" aria-describedby="contactError-email">
+                    <p class="field-error" id="contactError-email" aria-live="polite"></p>
+                </div>
+                <div class="form-field">
+                    <label for="contactMessage">MESSAGE</label>
+                    <textarea id="contactMessage" name="message" rows="4" required maxlength="2000" placeholder="Tell me about your project or role..." aria-describedby="contactError-message"></textarea>
+                    <p class="field-error" id="contactError-message" aria-live="polite"></p>
+                </div>
+                <div class="hp-field" aria-hidden="true">
+                    <label for="contactWebsite">Website</label>
+                    <input type="text" id="contactWebsite" name="website" tabindex="-1" autocomplete="off" value="">
+                </div>
+                <div class="form-field form-consent">
+                    <label class="consent-label" for="contactConsent">
+                        <input type="checkbox" id="contactConsent" name="consent" required aria-describedby="contactError-consent">
+                        <span>I agree to the <a href="/privacy">Privacy Policy</a> and consent to my inquiry being processed.</span>
+                    </label>
+                    <p class="field-error" id="contactError-consent" aria-live="polite"></p>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-raw contact-submit" id="contactSubmit">SEND MESSAGE ↗</button>
+                    <p class="form-status" id="contactStatus" role="status" aria-live="polite"></p>
+                </div>
+            </form>
+
             <div class="status-pill">● OPEN TO WORK — REMOTE / NCR</div>
         </div>
     </div>
@@ -532,22 +594,22 @@
 </footer>
 
 <!-- ── AI ASSISTANT FAB ── -->
-<button class="ai-fab" id="aiFab" title="Talk to Abhey's AI Assistant">
-    <span class="ai-fab-icon">✦</span>
+<button class="ai-fab" id="aiFab" type="button" title="Talk to Abhey's AI Assistant" aria-label="Open Abhey's AI Assistant" aria-haspopup="dialog" aria-expanded="false" aria-controls="aiModal">
+    <span class="ai-fab-icon" aria-hidden="true">✦</span>
     <span class="ai-fab-label">ASK ABHEY'S AI</span>
 </button>
 
 <!-- ── AI CHAT MODAL ── -->
 <div class="ai-overlay" id="aiOverlay"></div>
-<div class="ai-modal" id="aiModal">
+<div class="ai-modal" id="aiModal" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle" aria-hidden="true">
     <div class="ai-modal-header">
         <div>
-            <h3>ABHEY'S AI ASSISTANT</h3>
+            <h3 id="aiModalTitle">ABHEY'S AI ASSISTANT</h3>
             <p>Powered by Gemini · Knows everything about Abhey</p>
         </div>
-        <button class="ai-close" id="aiClose">✕</button>
+        <button class="ai-close" id="aiClose" type="button" aria-label="Close AI Assistant">✕</button>
     </div>
-    <div class="ai-messages" id="aiMessages">
+    <div class="ai-messages" id="aiMessages" aria-live="polite" aria-label="Chat messages">
         <div class="ai-msg assistant">
             <div class="msg-bubble">
                 Hey! I'm Abhey's AI assistant. Ask me about his projects, skills, or availability — or let me know if you'd like to get in touch with him. I can ping him, and he can reach out to you.
@@ -555,7 +617,7 @@
         </div>
     </div>
     <form class="ai-input-row" id="aiForm">
-        <input type="text" id="aiInput" placeholder="Ask about Abhey's work..." autocomplete="off">
+        <input type="text" id="aiInput" aria-label="Ask about Abhey's work" placeholder="Ask about Abhey's work..." autocomplete="off">
         <button type="submit">SEND ↗</button>
     </form>
 </div>

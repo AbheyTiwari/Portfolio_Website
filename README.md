@@ -39,9 +39,13 @@
 
 Render build command: `pip install -r requirements.txt`
 
-Render start command: `uvicorn main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"`
+Render start command: `alembic upgrade head && uvicorn main:app --host 0.0.0.0 --port "$PORT" --proxy-headers --forwarded-allow-ips="*" --workers 1 --no-access-log`
 
-Set `GEMINI_API_KEY` for chat and `DAILY_GEMINI_LIMIT` to override the default daily Gemini call cap of 500. For contact notifications, set either `RESEND_API_KEY` or both `SMTP_EMAIL` and `SMTP_PASSWORD`; `NOTIFY_EMAIL` is the destination address. The session cookie is secure and requires HTTPS.
+Set `ENV=production`, `DATABASE_URL`, and `IP_HASH_SECRET` in Render. Set `GEMINI_API_KEY` to enable chat and optionally `GEMINI_MODEL` (defaults to `gemini-2.5-flash`) and `DAILY_GEMINI_LIMIT` (defaults to `500`). For notifications, set `RESEND_API_KEY` or both `SMTP_EMAIL` and `SMTP_PASSWORD`, plus `NOTIFY_EMAIL`. The session cookie is secure and requires HTTPS.
+
+For local development, copy `.env.example` to `.env`, fill only the values you use, then run `python -m pip install -r requirements-dev.txt`. If PostgreSQL is configured, apply the schema with `alembic upgrade head`. Start with `uvicorn main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips="*" --workers 1 --no-access-log`. On PowerShell, use `$env:PORT` if substituting an environment port; `$PORT` is Render's Bash variable syntax.
+
+The Render process runs one Uvicorn worker so the in-memory session store, rate limits, and daily Gemini cap are shared across requests. `/livez` and `/health` are liveness checks; `/readyz` checks the database. Database migrations create schema only; this phase does not write lead or email records.
 
 ---
 

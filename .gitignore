@@ -6,5 +6,6 @@ __pycache__/
 *.db
 venv/
 .venv/
+venvs/
 .DS_Store
 .pytest_cache/
