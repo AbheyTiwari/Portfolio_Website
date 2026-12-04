@@ -14,6 +14,7 @@ from starlette.routing import Route
 
 from app.core.config import Settings
 from app.main import create_app
+from app.services.ai import AIService
 from app.services.email import send_notification
 from app.services.sessions import SessionStore
 from app.routers.chat import SESSION_COOKIE
@@ -205,6 +206,14 @@ def test_database_url_normalization_preserves_ssl_options():
     )
     assert settings.database_url.startswith("postgresql+psycopg://")
     assert settings.database_url.endswith("sslmode=require")
+
+
+def test_ai_prompt_uses_curated_education_availability_and_projects():
+    settings = Settings(_env_file=None, env="test")
+    service = AIService(settings, client=object())
+    assert "─── EDUCATION" in service.system_prompt
+    assert "─── AVAILABILITY" in service.system_prompt
+    assert "─── PROJECTS" in service.system_prompt
 
 
 def test_session_store_enforces_history_and_session_bounds():
