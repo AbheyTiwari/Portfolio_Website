@@ -38,24 +38,76 @@ const form     = document.getElementById('aiForm');
 const input    = document.getElementById('aiInput');
 const messages = document.getElementById('aiMessages');
 
+let lastFocusedBeforeModal = null;
+
+function getModalFocusable() {
+    if (!modal) return [];
+    return Array.from(
+        modal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    ).filter(el => el.offsetParent !== null);
+}
+
 function openModal() {
+    lastFocusedBeforeModal = document.activeElement instanceof HTMLElement ? document.activeElement : fab;
     modal?.classList.add('open');
     overlay?.classList.add('open');
+    modal?.setAttribute('aria-hidden', 'false');
+    fab?.setAttribute('aria-expanded', 'true');
     input?.focus();
 }
 
 function closeModal() {
-    modal?.classList.remove('open');
+    if (!modal?.classList.contains('open')) return;
+    modal.classList.remove('open');
     overlay?.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    fab?.setAttribute('aria-expanded', 'false');
+    if (lastFocusedBeforeModal && lastFocusedBeforeModal.isConnected) {
+        lastFocusedBeforeModal.focus();
+    } else {
+        fab?.focus();
+    }
 }
 
 fab?.addEventListener('click', openModal);
 closeBtn?.addEventListener('click', closeModal);
 overlay?.addEventListener('click', closeModal);
 
-// Close on Escape
+// Escape & focus trap
 document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeModal();
+    if (e.key === 'Escape') {
+        if (modal?.classList.contains('open')) {
+            e.preventDefault();
+            closeModal();
+            return;
+        }
+        if (navMobile?.classList.contains('open')) {
+            closeMobile();
+            mobileToggle?.focus();
+        }
+        return;
+    }
+
+    if (e.key === 'Tab' && modal?.classList.contains('open')) {
+        const focusable = getModalFocusable();
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+        }
+    }
+});
+
+// Keep latest messages visible when mobile on-screen keyboard resizes visualViewport
+window.visualViewport?.addEventListener('resize', () => {
+    if (modal?.classList.contains('open') && messages) {
+        messages.scrollTop = messages.scrollHeight;
+    }
 });
 
 function addMessage(text, role) {
@@ -101,11 +153,21 @@ form?.addEventListener('submit', async (e) => {
             body: JSON.stringify({ message: text }),
         });
 
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-        const data = await res.json();
+        const data = await res.json().catch(() => null);
         removeTyping();
-        addMessage(data.reply, 'assistant');
+
+        if (!res.ok) {
+            const msg = typeof data?.message === 'string'
+                ? data.message
+                : 'The assistant is temporarily unavailable. Please try again shortly.';
+            addMessage(msg, 'assistant');
+            return;
+        }
+
+        const reply = typeof data?.reply === 'string'
+            ? data.reply
+            : 'The assistant is temporarily unavailable. Please try again shortly.';
+        addMessage(reply, 'assistant');
 
     } catch (err) {
         removeTyping();

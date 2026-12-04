@@ -560,22 +560,22 @@
 </footer>
 
 <!-- ── AI ASSISTANT FAB ── -->
-<button class="ai-fab" id="aiFab" title="Talk to Abhey's AI Assistant">
-    <span class="ai-fab-icon">✦</span>
+<button class="ai-fab" id="aiFab" type="button" title="Talk to Abhey's AI Assistant" aria-label="Open Abhey's AI Assistant" aria-haspopup="dialog" aria-expanded="false" aria-controls="aiModal">
+    <span class="ai-fab-icon" aria-hidden="true">✦</span>
     <span class="ai-fab-label">ASK ABHEY'S AI</span>
 </button>
 
 <!-- ── AI CHAT MODAL ── -->
 <div class="ai-overlay" id="aiOverlay"></div>
-<div class="ai-modal" id="aiModal">
+<div class="ai-modal" id="aiModal" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle" aria-hidden="true">
     <div class="ai-modal-header">
         <div>
-            <h3>ABHEY'S AI ASSISTANT</h3>
+            <h3 id="aiModalTitle">ABHEY'S AI ASSISTANT</h3>
             <p>Powered by Gemini · Knows everything about Abhey</p>
         </div>
-        <button class="ai-close" id="aiClose">✕</button>
+        <button class="ai-close" id="aiClose" type="button" aria-label="Close AI Assistant">✕</button>
     </div>
-    <div class="ai-messages" id="aiMessages">
+    <div class="ai-messages" id="aiMessages" aria-live="polite" aria-label="Chat messages">
         <div class="ai-msg assistant">
             <div class="msg-bubble">
                 Hey! I'm Abhey's AI assistant. Ask me about his projects, skills, or availability — or let me know if you'd like to get in touch with him. I can ping him, and he can reach out to you.
@@ -583,7 +583,7 @@
         </div>
     </div>
     <form class="ai-input-row" id="aiForm">
-        <input type="text" id="aiInput" placeholder="Ask about Abhey's work..." autocomplete="off">
+        <input type="text" id="aiInput" aria-label="Ask about Abhey's work" placeholder="Ask about Abhey's work..." autocomplete="off">
         <button type="submit">SEND ↗</button>
     </form>
 </div>
