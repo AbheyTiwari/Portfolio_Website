@@ -3,19 +3,13 @@ Abhey Tiwari — Portfolio + AI Assistant
 FastAPI backend (google.genai SDK)
 
 PROD DEPLOY on Render:
-  1. Push ALL files (main.py, index.html, styles.css, script.js,
-     cursor-holo.js, images, sitemap.xml, robots.txt) to one GitHub repo
-  2. Create a new Render Web Service
-  3. Build command: pip install -r requirements.txt
-  4. Start command: uvicorn main:app --host 0.0.0.0 --port $PORT
-  5. Add env vars in Render dashboard:
-       GEMINI_API_KEY  = your key
-       NOTIFY_EMAIL    = abheytiwarikvs@gmail.com
-       SMTP_EMAIL      = your gmail
-       SMTP_PASSWORD   = your 16-char app password
+  1. Push main.py, requirements.txt, and the public/ directory to GitHub
+  2. Build command: pip install -r requirements.txt
+  3. Start command: uvicorn main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+  4. Set GEMINI_API_KEY and optional notification settings in Render
 
 LOCAL DEV:
-  - Create .env with your keys
+  - Set the environment variables in .env (see .env.example)
   - uvicorn main:app --reload --port 8000
   - Open http://localhost:8000
 """
