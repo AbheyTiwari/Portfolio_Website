@@ -589,7 +589,7 @@ body {
     gap: 3rem;
 }
 
-.skill-col h4 {
+.skill-col h3 {
     font-family: var(--font-mono);
     font-size: 0.63rem;
     letter-spacing: 0.15em;
