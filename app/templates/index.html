@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ settings.title or settings.name }}</title>
+    <meta name="description" content="{{ settings.meta_description }}">
+    <meta name="author" content="{{ settings.name }}">
+    <link rel="canonical" href="{{ canonical_url }}">
+    <meta property="og:title" content="{{ settings.title or settings.name }}">
+    <meta property="og:description" content="{{ settings.meta_description }}">
+    <meta property="og:image" content="{{ og_image_url }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="{{ settings.og_image_alt or settings.name }}">
+    <meta property="og:url" content="{{ canonical_url }}">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ settings.title or settings.name }}">
+    <meta name="twitter:description" content="{{ settings.meta_description }}">
+    <meta name="twitter:image" content="{{ og_image_url }}">
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+    <script type="application/ld+json" nonce="{{ csp_nonce }}">{{ jsonld|tojson }}</script>
+    {% if analytics_script_url and analytics_website_id %}<script defer src="{{ analytics_script_url }}" data-website-id="{{ analytics_website_id }}"></script>{% endif %}
+</head>
+<body>
+<nav class="nav">
+    <div class="nav-left"><span class="nav-logo">{{ settings.name }}</span><span class="nav-tag">{{ settings.title }}</span></div>
+    <div class="nav-links"><a href="#work">Work</a><a href="#skills">Skills</a><a href="#experience">Experience</a><a href="#contact">Contact</a></div>
+    <button class="mobile-toggle" id="mobileToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navMobile">☰</button>
+</nav>
+<div class="nav-mobile" id="navMobile"><a href="#work">Work</a><a href="#skills">Skills</a><a href="#experience">Experience</a><a href="#contact">Contact</a></div>
+
+<section class="hero" id="home">
+    <div class="hero-meta"><span>{{ settings.availability_text.split(' — ')[0] }}</span><span>NOIDA, INDIA</span><span>2026</span></div>
+    <div class="hero-headline"><h1><span class="line-wrap"><span class="word">BUILDING</span></span><span class="line-wrap italic-serif"><span class="word">Privacy-First</span></span><span class="line-wrap"><span class="word">AI SYSTEMS</span></span></h1></div>
+    <div class="hero-visual"><img src="/images/abhey-tiwari-800.webp" srcset="/images/abhey-tiwari-480.webp 480w, /images/abhey-tiwari-800.webp 800w, /images/abhey-tiwari-1344.webp 1344w" sizes="(max-width: 900px) calc(100vw - 3rem), 46vw" alt="Portrait of {{ settings.name }}, AI Engineer" width="1344" height="768" fetchpriority="high" decoding="async"></div>
+    <div class="hero-bottom"><p class="hero-desc">{{ settings.tagline }}</p><div class="hero-actions"><a href="#work" class="btn-raw">VIEW WORK ↓</a><a href="{{ settings.resume_path }}" download class="btn-raw btn-outline">RESUME ↗</a></div></div>
+    <div class="scroll-hint"><div class="scroll-circle"><span>SCROLL</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></div></div>
+</section>
+
+<div class="marquee-strip"><div class="marquee-track"><span>RAG PIPELINES</span><span class="dot">✦</span><span>LOCAL LLMs</span><span class="dot">✦</span><span>FASTAPI</span><span class="dot">✦</span><span>PRIVACY-FIRST</span><span class="dot">✦</span><span>OLLAMA</span><span class="dot">✦</span><span>DEEPFACE</span><span class="dot">✦</span><span>VECTOR SEARCH</span><span class="dot">✦</span><span>MEDICAL AI</span><span class="dot">✦</span><span>RAG PIPELINES</span><span class="dot">✦</span><span>LOCAL LLMs</span><span class="dot">✦</span><span>FASTAPI</span><span class="dot">✦</span><span>PRIVACY-FIRST</span><span class="dot">✦</span><span>OLLAMA</span><span class="dot">✦</span><span>DEEPFACE</span><span class="dot">✦</span><span>VECTOR SEARCH</span><span class="dot">✦</span><span>MEDICAL AI</span><span class="dot">✦</span></div></div>
+
+<section class="projects" id="work">
+    <div class="section-label"><span>SELECTED WORK</span><span>{{ projects|length }} PROJECTS</span></div>
+    <h2 class="section-title-xl">OUR<br><em>WORKS</em></h2>
+    {% if projects %}{% set featured = projects[0] %}
+    <article class="project-featured" data-num="01">
+        <div class="project-img-wrap">
+            {% set images = media.get(featured.image_group_id|string, {}) if featured.image_group_id else {} %}
+            {% if images %}<img src="/media/{{ images.get(800, images.values()|list|first).sha256 }}.webp" srcset="{% for width, image in images|dictsort %}/media/{{ image.sha256 }}.webp {{ width }}w{% if not loop.last %}, {% endif %}{% endfor %}" sizes="(max-width: 900px) calc(100vw - 3rem), 54vw" alt="{{ featured.image_alt }}" width="{{ images.get(1200, images.values()|list|first).width }}" height="{{ images.get(1200, images.values()|list|first).height }}" loading="lazy" decoding="async">{% endif %}
+            <div class="project-img-label">{{ featured.image_label or featured.title }}</div>
+            {% if featured.url %}<a href="{{ featured.url }}" target="_blank" rel="noopener noreferrer" class="project-img-link">↗</a>{% endif %}
+        </div>
+        <div class="project-info"><h3>{{ featured.title }}</h3><p>{{ featured.description }}</p><div class="project-tech">{% for tag in featured.tags %}<span>{{ tag }}</span>{% endfor %}</div>{% if featured.url %}<a href="{{ featured.url }}" target="_blank" rel="noopener noreferrer" class="project-cta">VIEW ON GITHUB ↗</a>{% endif %}</div>
+    </article>
+    <div class="projects-grid">
+        {% for project in projects[1:] %}<article class="project-card" data-num="{{ '%02d'|format(loop.index + 1) }}">
+            <div class="project-img-wrap">
+                {% set images = media.get(project.image_group_id|string, {}) if project.image_group_id else {} %}
+                {% if images %}<img src="/media/{{ images.get(800, images.values()|list|first).sha256 }}.webp" srcset="{% for width, image in images|dictsort %}/media/{{ image.sha256 }}.webp {{ width }}w{% if not loop.last %}, {% endif %}{% endfor %}" sizes="(max-width: 640px) calc(100vw - 3rem), (max-width: 1100px) 46vw, 31vw" alt="{{ project.image_alt }}" width="{{ images.get(1200, images.values()|list|first).width }}" height="{{ images.get(1200, images.values()|list|first).height }}" loading="lazy" decoding="async">{% else %}<div class="img-placeholder"><span>PROJECT IMAGE</span><p>{{ project.image_placeholder or project.title }}</p></div>{% endif %}
+                <div class="project-img-label">{{ project.image_label or project.title }}</div>{% if project.url %}<a href="{{ project.url }}" target="_blank" rel="noopener noreferrer" class="project-img-link">↗</a>{% endif %}
+            </div>
+            <h3>{{ project.title }}</h3><p>{{ project.description }}</p><div class="project-tech">{% for tag in project.tags %}<span>{{ tag }}</span>{% endfor %}</div>{% if project.url %}<a href="{{ project.url }}" target="_blank" rel="noopener noreferrer" class="project-cta">GITHUB ↗</a>{% endif %}
+        </article>{% endfor %}
+    </div>{% endif %}
+</section>
+
+<section class="skills-section" id="skills"><div class="section-label"><span>TECHNICAL STACK</span><span>SKILLS</span></div><div class="skills-layout"><h2 class="skills-title">WHAT<br>I <em>BUILD</em><br>WITH</h2><div class="skills-columns">{% for group in skills %}<div class="skill-col"><h3>{{ group.title }}</h3><ul>{% for item in group.skills %}<li>{{ item }}</li>{% endfor %}</ul></div>{% endfor %}</div></div></section>
+
+<section class="exp-section" id="experience"><div class="section-label"><span>PROFESSIONAL JOURNEY</span><span>EXPERIENCE</span></div><div class="exp-list">
+{% for item in experience %}<article class="exp-item"><div class="exp-left"><span class="exp-num">{{ '%02d'|format(loop.index) }}</span><span class="exp-date">{{ item.period }}</span></div><div class="exp-mid"><h3>{{ item.title }}</h3><p class="exp-company">{{ item.organization }}</p><ul>{% for line in item.description.splitlines() if line.strip() %}<li>{{ line }}</li>{% endfor %}</ul></div><div class="exp-right">{% for tag in item.tags %}<span>{{ tag }}</span>{% endfor %}</div></article>{% endfor %}
+</div></section>
+
+<section class="exp-section" id="awards"><div class="section-label"><span>RECOGNITION</span><span>AWARDS</span></div><div class="exp-list">
+{% for item in awards %}<article class="exp-item"><div class="exp-left"><span class="exp-num">🏆</span><span class="exp-date">{{ item.period }}</span></div><div class="exp-mid"><h3>{{ item.title }}</h3><p class="exp-company">{{ item.organization }}</p><ul>{% for line in item.description.splitlines() if line.strip() %}<li>{{ line }}</li>{% endfor %}</ul></div><div class="exp-right">{% for tag in item.tags %}<span>{{ tag }}</span>{% endfor %}</div></article>{% endfor %}
+</div></section>
+
+<section class="contact-section" id="contact"><div class="section-label"><span>LET'S WORK TOGETHER</span><span>CONTACT</span></div><div class="contact-layout"><h2 class="contact-title">GOT A<br><em>PROJECT?</em></h2><div class="contact-right"><div class="contact-links">
+{% if settings.contact_email %}<a href="mailto:{{ settings.contact_email }}" class="contact-line"><span class="contact-label">EMAIL</span><span class="contact-val">{{ settings.contact_email }} ↗</span></a>{% endif %}
+{% if settings.contact_phone %}<a href="tel:{{ settings.contact_phone|replace(' ', '') }}" class="contact-line"><span class="contact-label">PHONE</span><span class="contact-val">{{ settings.contact_phone }} ↗</span></a>{% endif %}
+{% for label, link in settings.contact_links.items() %}{% set link_url = link.url if link is mapping else link %}{% set link_text = link.text if link is mapping and link.text else ('@' ~ link_url.rstrip('/').rsplit('/', 1)[-1] if label|lower in ['github', 'linkedin'] else link_url) %}<a href="{{ link_url }}" target="_blank" rel="noopener noreferrer" class="contact-line"><span class="contact-label">{{ label }}</span><span class="contact-val">{{ link_text }} ↗</span></a>{% endfor %}
+</div><form class="contact-form" id="contactForm" novalidate>
+<div class="form-field"><label for="contactName">NAME</label><input type="text" id="contactName" name="name" required autocomplete="name" maxlength="120" placeholder="Your name" aria-describedby="contactError-name"><p class="field-error" id="contactError-name" aria-live="polite"></p></div>
+<div class="form-field"><label for="contactEmail">EMAIL</label><input type="email" id="contactEmail" name="email" required autocomplete="email" maxlength="254" placeholder="you@example.com" aria-describedby="contactError-email"><p class="field-error" id="contactError-email" aria-live="polite"></p></div>
+<div class="form-field"><label for="contactMessage">MESSAGE</label><textarea id="contactMessage" name="message" rows="4" required maxlength="2000" placeholder="Tell me about your project or role..." aria-describedby="contactError-message"></textarea><p class="field-error" id="contactError-message" aria-live="polite"></p></div>
+<div class="hp-field" aria-hidden="true"><label for="contactWebsite">Website</label><input type="text" id="contactWebsite" name="website" tabindex="-1" autocomplete="off" value=""></div>
+<div class="form-field form-consent"><label class="consent-label" for="contactConsent"><input type="checkbox" id="contactConsent" name="consent" required aria-describedby="contactError-consent"><span>I agree to the <a href="/privacy/">Privacy Policy</a> and consent to my inquiry being processed.</span></label><p class="field-error" id="contactError-consent" aria-live="polite"></p></div>
+<div class="form-actions"><button type="submit" class="btn-raw contact-submit" id="contactSubmit">SEND MESSAGE ↗</button><p class="form-status" id="contactStatus" role="status" aria-live="polite"></p></div></form><div class="status-pill">● {{ settings.availability_text }}</div></div></div></section>
+<footer class="footer"><span>© 2026 {{ settings.name|upper }}</span><span>AI ENGINEER — NOIDA, INDIA</span><span>BUILT WITH CODE & OBSESSION</span></footer>
+
+<button class="ai-fab" id="aiFab" type="button" title="Talk to {{ settings.name.split()[0]|title }}'s AI Assistant" aria-label="Open {{ settings.name.split()[0]|title }}'s AI Assistant" aria-haspopup="dialog" aria-expanded="false" aria-controls="aiModal"><span class="ai-fab-icon" aria-hidden="true">✦</span><span class="ai-fab-label">ASK {{ settings.name.split()[0]|upper }}'S AI</span></button>
+<div class="ai-overlay" id="aiOverlay"></div>
+<div class="ai-modal" id="aiModal" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle" aria-hidden="true"><div class="ai-modal-header"><div><h3 id="aiModalTitle">{{ settings.name.split()[0]|upper }}'S AI ASSISTANT</h3><p>Powered by Gemini · Knows everything about {{ settings.name.split()[0]|title }}</p></div><button class="ai-close" id="aiClose" type="button" aria-label="Close AI Assistant">✕</button></div><div class="ai-messages" id="aiMessages" aria-live="polite" aria-label="Chat messages"><div class="ai-msg assistant"><div class="msg-bubble">Hey! I'm {{ settings.name.split()[0]|title }}'s AI assistant. Ask me about his projects, skills, or availability — or let me know if you'd like to get in touch with him. I can ping him, and he can reach out to you.</div></div></div><form class="ai-input-row" id="aiForm"><input type="text" id="aiInput" aria-label="Ask about {{ settings.name.split()[0]|title }}'s work" placeholder="Ask about {{ settings.name.split()[0]|title }}'s work..." autocomplete="off"><button type="submit">SEND ↗</button></form></div>
+<script src="/script.js"></script>
+</body>
+</html>

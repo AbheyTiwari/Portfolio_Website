@@ -8,3 +8,5 @@
 - Added content/media/audit models and an Alembic migration, plus validation, in-memory render/prompt caching, dynamic SEO routes, admin CRUD/auth/CSRF, upload processing and the seed CLI.
 - Moved the original homepage into the fallback location and added an autoescaped Jinja2 public template that preserves the original body text and CSS class set when seeded.
 - Added CMS operations guidance. Testing and external CI review remain in progress.
+- Slice 1 committed as `2516969`: versioned content tables, media storage schema, admin audit log, CMS environment names and dependency pins.
+- Slice 2 adds the server-rendered public view, dynamic sitemap/robots and media endpoints, signed admin session/CSRF protections, CRUD/upload handling, vendored htmx, and the seed command.

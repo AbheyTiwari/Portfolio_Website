@@ -1,0 +1,5 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ title }} · Portfolio CMS</title><link rel="stylesheet" href="/admin.css"></head>
+<body><header class="admin-header"><a href="/admin/" class="brand">Portfolio CMS</a>{% if csrf %}<nav><a href="/admin/settings">Site settings</a><form method="post" action="/admin/logout"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button type="submit" class="link-button">Sign out</button></form></nav>{% endif %}</header>
+<main class="admin-main" hx-boost="true">{% block content %}{% endblock %}</main>
+<script src="/htmx.min.js" defer></script><script src="/admin.js" defer></script></body></html>

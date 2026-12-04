@@ -32,7 +32,7 @@ class _VisibleText(HTMLParser):
 
 
 def _portfolio_content() -> tuple[str, list[str]]:
-    page = Path(__file__).resolve().parents[2] / "public" / "index.html"
+    page = Path(__file__).resolve().parents[2] / "app" / "fallback" / "index.html"
     parser = _VisibleText()
     try:
         parser.feed(page.read_text(encoding="utf-8"))

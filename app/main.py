@@ -1,15 +1,20 @@
 import asyncio
+import base64
 import logging
+import re
+import secrets
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 from typing import Callable
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.templating import Jinja2Templates
 from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
-from sqlalchemy import Engine
+from sqlalchemy import Engine, select
+from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.staticfiles import StaticFiles
 
@@ -24,9 +29,12 @@ from app.core.logging import RequestIDMiddleware, configure_logging
 from app.core.rate_limit import create_limiter
 from app.core.security import SecurityHeadersMiddleware
 from app.db.session import create_database_engine
+from app.models.content import MediaAsset
 from app.routers.chat import SESSION_COOKIE, create_chat_router
+from app.routers.admin import router as admin_router
 from app.routers.health import router as health_router
 from app.services.ai import AIService
+from app.services.content import ContentService
 from app.services.email import send_notification
 from app.services.sessions import DailyGeminiUsage, SessionMiddleware, SessionStore
 
@@ -82,6 +90,8 @@ def create_app(
     application.state.session_store = store
     application.state.ai_service = ai_service if ai_service is not None else AIService(settings)
     application.state.db_engine = engine
+    application.state.content_service = ContentService(engine, settings)
+    application.state.templates = Jinja2Templates(directory=str(ROOT_DIR / "app" / "templates"))
     application.state.gemini_usage = DailyGeminiUsage()
     application.state.notification_sender = notification_sender or send_notification
     application.state.limiter = limiter
@@ -94,7 +104,11 @@ def create_app(
 
     # Middleware uses inline style attributes and runtime style updates already present in the page.
     # Therefore style-src 'unsafe-inline' remains required; script-src does not allow inline scripts.
-    application.add_middleware(SecurityHeadersMiddleware)
+    application.add_middleware(
+        SecurityHeadersMiddleware,
+        analytics_script_url=settings.analytics_script_url,
+        analytics_api_origin=settings.analytics_api_origin,
+    )
     application.add_middleware(
         SessionMiddleware,
         store=store,
@@ -105,14 +119,50 @@ def create_app(
 
     application.include_router(health_router)
     application.include_router(create_chat_router(settings, limiter))
+    application.include_router(admin_router)
+
+    @application.get("/", include_in_schema=False)
+    def home(request: Request):
+        nonce = base64.b64encode(secrets.token_bytes(18)).decode("ascii")
+        request.state.csp_nonce = nonce
+        content, etag, not_modified = request.app.state.content_service.home(
+            request.headers.get("if-none-match"), nonce
+        )
+        headers = {"ETag": etag} if etag else {}
+        if not_modified:
+            return Response(status_code=304, headers=headers)
+        return HTMLResponse(content, headers=headers)
+
+    @application.get("/index.html", include_in_schema=False)
+    def index_redirect():
+        return RedirectResponse("/", status_code=301)
 
     @application.get("/robots.txt", include_in_schema=False)
-    def robots():
-        return FileResponse(STATIC_DIR / "robots.txt", media_type="text/plain")
+    def robots(request: Request):
+        return PlainTextResponse(request.app.state.content_service.robots())
 
     @application.get("/sitemap.xml", include_in_schema=False)
-    def sitemap():
-        return FileResponse(STATIC_DIR / "sitemap.xml", media_type="application/xml")
+    def sitemap(request: Request):
+        return Response(request.app.state.content_service.sitemap(), media_type="application/xml")
+
+    @application.get("/media/{filename}", include_in_schema=False)
+    def media(filename: str, request: Request):
+        match = re.fullmatch(r"([a-f0-9]{64})\.webp", filename)
+        engine = request.app.state.db_engine
+        if not match or engine is None:
+            return Response(status_code=404)
+        with Session(engine) as db:
+            asset = db.scalar(select(MediaAsset).where(MediaAsset.sha256 == match.group(1)))
+        if asset is None:
+            return Response(status_code=404)
+        etag = f'"{asset.sha256}"'
+        headers = {
+            "Cache-Control": "public, max-age=31536000, immutable",
+            "ETag": etag,
+        }
+        if request.headers.get("if-none-match") == etag:
+            return Response(status_code=304, headers=headers)
+        return Response(asset.data, media_type="image/webp", headers=headers)
 
     @application.get("/Abhey_Tiwari_CV 5.pdf", include_in_schema=False)
     @application.get("/Abhey_Tiwari_CV_5.pdf", include_in_schema=False)
