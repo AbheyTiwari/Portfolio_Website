@@ -15,9 +15,9 @@ down_revision: Union[str, None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
-lead_source = postgresql.ENUM("chat", "form", name="lead_source")
-lead_status = postgresql.ENUM("new", "contacted", "qualified", "closed", name="lead_status")
-email_log_status = postgresql.ENUM("sent", "failed", "skipped", name="email_log_status")
+lead_source = postgresql.ENUM("chat", "form", name="lead_source", create_type=False)
+lead_status = postgresql.ENUM("new", "contacted", "qualified", "closed", name="lead_status", create_type=False)
+email_log_status = postgresql.ENUM("sent", "failed", "skipped", name="email_log_status", create_type=False)
 
 
 def upgrade() -> None:
